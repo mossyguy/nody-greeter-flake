@@ -26,7 +26,5 @@ jobs:
 
       # 4. Run the actual build
       - name: Build the package
-        env:
-          NIXPKGS_ALLOW_INSECURE: "1" # Needed if Node 20 throws an insecure error
         run: |
-          nix-build --option do-check false
+          NIXPKGS_ALLOW_INSECURE=1 nix run --impure
