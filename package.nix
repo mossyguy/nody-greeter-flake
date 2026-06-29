@@ -1,37 +1,43 @@
-#{ lib, stdenv, fetchFromGitHub, nodejs, npm, git, python3, lightdm, gobject-introspection, cairo, xorg }:
-{ lib, stdenv, nodejs_22, python3, gobject-introspection, cairo, src }:
+{
+  lib,
+  pkg-config,
+  gtk3,
+  glib,
+  lightdm,
+  nodejs_20,
+  python3,
+  gobject-introspection,
+  cairo,
+  buildNpmPackage,
+}:
 
-stdenv.mkDerivation rec {
+buildNpmPackage {
   pname = "nody-greeter";
   version = "1.6.2";
-
   src = ./.;
-  #nativeBuildInputs = [ nodejs npm git python3 ];
-  #buildInputs = [ lightdm gobject-introspection cairo xsetroot ];
-  nativeBuildInputs = [ nodejs_22 python3 gobject-introspection cairo ];
 
+  nodejs = nodejs_20;
+  npmDepsHash = "sha256-rKgXK9TyC1Rf4TUHTA0OQZ7FS8o2l3fF61H8+dEWC4o=";
 
-  #patches = [ ./install.patch ];
+  nativeBuildInputs = [
+    pkg-config
+    gobject-introspection
+    python3
+  ];
 
-  buildPhase = ''
-    npm install
-    npm run rebuild
-    npm run build
-  '';
-
-  installPhase = ''
-    mkdir -p "$out/opt/nody-greeter"
-    cp -r . "$out/opt/nody-greeter"
-
-    mkdir -p "$out/usr/bin"
-    ln -s "$out/opt/nody-greeter/nody-greeter" "$out/usr/bin/nody-greeter"
-  '';
+  buildInputs = [
+    gtk3
+    glib
+    cairo
+    lightdm
+  ];
 
   meta = with lib; {
     description = "LightDM greeter that allows to create wonderful themes with web technologies";
     homepage = "https://github.com/JezerM/nody-greeter";
     license = licenses.gpl3Only;
     platforms = platforms.all;
-    maintainers = with maintainers; [ ];
   };
 }
+
+
